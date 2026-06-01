@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, request, redirect, session, url_for
+from flask import Flask, request, redirect, session, url_for, render_template
 
 from spotipy import Spotify
 from spotipy.oauth2 import SpotifyOAuth
@@ -48,15 +48,22 @@ def get_top_tracks():
         auth_url = sp_oauth.get_authorize_url()
         return redirect(auth_url)
 
-    top_track = sp.current_user_top_tracks(limit=10)
+    # Get time range from query parameter, default to 'long_term' (all time)
+    time_range = request.args.get('time_range', 'long_term')
+    
+    top_track = sp.current_user_top_tracks(limit=10, time_range=time_range)
     top_track_info = []
     for tr in top_track['items']:
         name = tr.get('name')
         artists = ', '.join(a.get('name') for a in tr.get('artists', []))
-        top_track_info.append((name, artists))
-    top_track_html = '<br>'.join(f"{name} — {artists}" for name, artists in top_track_info)
+        popularity = tr.get('popularity', 0)
+        top_track_info.append({
+            'name': name,
+            'artists': artists,
+            'popularity': popularity
+        })
 
-    return top_track_html
+    return render_template('top_tracks.html', tracks=top_track_info, time_range=time_range)
 
 
 @app.route('/logout')
