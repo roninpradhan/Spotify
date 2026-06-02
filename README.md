@@ -33,16 +33,6 @@ Describe important files and directories. Fill in details specific to this proje
   ├─ README.md     
   └─ <other files>
 ```
-
-## Testing
-
-Describe how to run tests (unit/integration) and any testing frameworks used.
-
-```
-# Example: run tests
-# pytest
-```
-
 ## Contact
 
 [Ronin Pradhan] — [ronin.pradhan@gmail.com]
